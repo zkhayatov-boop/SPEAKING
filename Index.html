@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Og‘zaki nutq testi</title>
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#ffffff; --ink:#1c2430; --muted:#5d6b7a; --line:#dde3ea;
+    --brand:#1f5fa8; --brand-ink:#ffffff; --rec:#c62828; --ok:#2e7d32; --warn:#b26a00; --soft:#eaf1fa;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#11161c; --card:#1a222b; --ink:#e7edf3; --muted:#9fb0c0; --line:#2c3846;
+      --brand:#5b9be0; --brand-ink:#0b1420; --rec:#ef5350; --ok:#66bb6a; --warn:#ffb74d; --soft:#1f2c3a; }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:17px;line-height:1.5}
+  .wrap{max-width:720px;margin:0 auto;padding:16px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 14px}
+  header .t{font-weight:700;font-size:18px}
+  header .m{color:var(--muted);font-size:14px;text-align:right}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 20px;margin-bottom:14px}
+  h1{font-size:22px;margin:0 0 10px} h2{font-size:19px;margin:0 0 8px}
+  p{margin:0 0 10px} .muted{color:var(--muted)} .small{font-size:14px}
+  ul.rules{padding-left:20px;margin:6px 0 12px} ul.rules li{margin-bottom:6px}
+  label{display:block;font-weight:600;margin-bottom:6px}
+  input[type=text]{width:100%;font-size:20px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+    background:var(--bg);color:var(--ink);letter-spacing:1px;text-transform:uppercase}
+  .btn{display:inline-block;border:0;border-radius:10px;padding:14px 20px;font-size:17px;font-weight:600;cursor:pointer;
+    background:var(--brand);color:var(--brand-ink);width:100%;margin-top:12px}
+  .btn.sec{background:transparent;color:var(--brand);border:1px solid var(--brand)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .err{color:var(--rec);font-weight:600;margin-top:10px;min-height:1px}
+  .okmsg{color:var(--ok);font-weight:600}
+  .stage{font-size:14px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--brand);margin-bottom:6px}
+  .q{font-size:24px;font-weight:600;line-height:1.35;margin:6px 0 4px}
+  .cardtopic{font-size:21px;font-weight:700;margin:4px 0 10px}
+  .cardtopic + ul{margin:0 0 10px;padding-left:22px} .cardtopic + ul li{margin-bottom:4px}
+  .timer{display:flex;align-items:center;gap:14px;margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--soft)}
+  .timer .big{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;min-width:92px}
+  .timer .lbl{font-weight:700}
+  .timer.rec{background:rgba(198,40,40,.10)} .timer.rec .lbl,.timer.rec .big{color:var(--rec)}
+  .dot{width:14px;height:14px;border-radius:50%;background:var(--rec);flex:none;animation:bl 1s infinite}
+  @keyframes bl{50%{opacity:.25}}
+  .bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
+  .bar>i{display:block;height:100%;width:0;background:var(--brand);transition:width .25s linear}
+  .timer.rec + .bar>i{background:var(--rec)}
+  .meter{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:12px 0}
+  .meter>i{display:block;height:100%;width:0;background:var(--ok);transition:width .08s}
+  .steps{display:flex;gap:6px;margin:0 0 14px} .steps span{flex:1;height:6px;border-radius:4px;background:var(--line)}
+  .steps span.done{background:var(--ok)} .steps span.cur{background:var(--brand)}
+  .uplist{font-size:15px;margin:10px 0 0;padding:0;list-style:none}
+  .uplist li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+  .hide{display:none!important}
+  audio{width:100%;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="t">Og‘zaki nutq testi</div>
+    <div class="m" id="hdr">Variant <b id="hdrVar">A</b></div>
+  </header>
+
+  <!-- 1. Kirish -->
+  <section id="sLogin" class="card">
+    <h1>Xush kelibsiz!</h1>
+    <p>Bu test ingliz tilida og‘zaki nutqingizni yozib oladi. Savollar ekranda chiqadi, siz mikrofon orqali javob berasiz.</p>
+    <ul class="rules">
+      <li>Tinch xonada o‘tiring. Quloqchin (naushnik) bo‘lsa, taqib oling.</li>
+      <li>Test taxminan <b>8 daqiqa</b> davom etadi. Telefon quvvati va internet yetarli bo‘lsin.</li>
+      <li>Har bir savolga <b>bitta urinish</b> beriladi. Qayta yozib bo‘lmaydi.</li>
+      <li>Test boshlangandan keyin sahifani yopmang va yangilamang.</li>
+    </ul>
+    <label for="code">Talaba kodingiz</label>
+    <input type="text" id="code" placeholder="Masalan: NAV-T1-07" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <p class="small muted" style="margin-top:6px">Kodni o‘qituvchingiz bergan. Ism-familiya yozilmaydi.</p>
+    <div class="err" id="loginErr"></div>
+    <button class="btn" id="btnLogin">Davom etish</button>
+  </section>
+
+  <!-- 2. Mikrofon tekshiruvi -->
+  <section id="sMic" class="card hide">
+    <h2>Mikrofonni tekshirish</h2>
+    <p>Bu qism baholanmaydi. «Tekshirish» tugmasini bosing va 5 soniya davomida inglizcha <b>1 dan 10 gacha</b> sanang. Keyin yozuvni eshitib ko‘ring.</p>
+    <div class="meter"><i id="meter"></i></div>
+    <div class="err" id="micErr"></div>
+    <p id="micStatus" class="muted small"></p>
+    <audio id="micPlay" controls class="hide"></audio>
+    <button class="btn sec" id="btnMicTest">Tekshirish (5 soniya)</button>
+    <button class="btn" id="btnMicOk" disabled>Ovozim aniq eshitildi, davom etish</button>
+  </section>
+
+  <!-- 3. Test qoidalari -->
+  <section id="sRules" class="card hide">
+    <h2>Test qanday o‘tadi</h2>
+    <p><b>1-qism. Suhbat</b> - 5 ta savol. Har bir savoldan keyin <span id="rP1prep">10</span> soniya o‘ylaysiz, keyin <span id="rP1ans">30</span> soniya javob berasiz.</p>
+    <p><b>2-qism. Mavzu bo‘yicha gapirish</b> - bitta kartochka. <span id="rP2prep">1 daqiqa</span> tayyorlanasiz (qog‘ozga qisqa yozib olishingiz mumkin), keyin <span id="rP2ans">2 daqiqa</span> gapirasiz.</p>
+    <ul class="rules">
+      <li>Yozib olish <b>o‘zi boshlanadi</b> (qisqa signal eshitiladi) va vaqt tugashi bilan <b>o‘zi to‘xtaydi</b>.</li>
+      <li>Vaqt tugaguncha gapirishda davom eting. Tayyor matnni o‘qib bermang.</li>
+      <li>Javoblaringiz avtomatik yuboriladi. Oxirida «Test tugadi» yozuvi chiqadi.</li>
+    </ul>
+    <p class="muted small">«Testni boshlash» bosilgandan keyin shu kod bilan testni qayta boshlab bo‘lmaydi.</p>
+    <div class="err" id="startErr"></div>
+    <button class="btn" id="btnStart">Testni boshlash</button>
+  </section>
+
+  <!-- 4. Savol ekrani -->
+  <section id="sQ" class="card hide">
+    <div class="steps" id="steps"></div>
+    <div class="stage" id="qStage"></div>
+    <div id="qBody"></div>
+    <div class="timer" id="timer">
+      <span class="dot hide" id="recDot"></span>
+      <div><div class="lbl" id="tLbl">Tayyorlaning</div><div class="small muted" id="tSub"></div></div>
+      <div class="big" id="tBig" style="margin-left:auto">0:10</div>
+    </div>
+    <div class="bar"><i id="tBar"></i></div>
+    <p class="small muted" id="netNote" style="margin-top:12px"></p>
+  </section>
+
+  <!-- 5. Tugadi -->
+  <section id="sEnd" class="card hide">
+    <h2 id="endTitle">Javoblar yuborilmoqda...</h2>
+    <p id="endText" class="muted">Iltimos, sahifani yopmang.</p>
+    <ul class="uplist" id="upList"></ul>
+    <div class="err" id="endErr"></div>
+    <button class="btn hide" id="btnRetry">Yuborilmaganlarni qayta yuborish</button>
+  </section>
+
+  <!-- Xato / oldin topshirilgan -->
+  <section id="sBlock" class="card hide">
+    <h2 id="blockTitle">Bu kod bilan test topshirilgan</h2>
+    <p id="blockText">Har bir talaba testni faqat bir marta topshiradi. Agar bu xato bo‘lsa, o‘qituvchingizga yozing.</p>
+  </section>
+</div>
+
+<script>
+/* ===================== SOZLAMALAR ===================== */
+// Sahifani Apps Script’dan tashqarida joylashtirsangiz, bu yerga web app havolasini yozing.
+var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxCIHU_7Ibqr3WJDEf0kb4wumqFd4uOhkuJL57izKqyglnnXGhXfanBrUs66zlLZPsv/exec';
+var T_VARIANT = '<?= variant ?>';
+var T_DEBUG = '<?= debug ?>';
+var READ_ALOUD = true;        // savolni ovozda o‘qish (brauzerning o‘z ovozi)
+/* ====================================================== */
+
+var qs = new URLSearchParams(location.search);
+var VARIANT = (T_VARIANT.indexOf('<' + '?') === 0 ? (qs.get('v') || 'A') : T_VARIANT).toUpperCase() === 'B' ? 'B' : 'A';
+var DEBUG = (T_DEBUG.indexOf('<' + '?') === 0 ? qs.get('debug') : T_DEBUG) === '1';
+
+var TIME = DEBUG ? { p1prep: 2, p1ans: 3, p2prep: 3, p2ans: 4 } : { p1prep: 10, p1ans: 30, p2prep: 60, p2ans: 120 };
+var CODE_RE = /^(NAV|JTU|SAM)-[TN]\d{1,2}-\d{2,3}$/;
+
+var FORMS = {
+  A: {
+    p1: [
+      'Why did you choose to study English at university?',
+      'What do you find most difficult about learning English? Why?',
+      'Tell me about the people in your family.',
+      'What would you like to do after you graduate?',
+      'How do you think English will help you in the future?'
+    ],
+    cards: [
+      { topic: 'Describe a skill you learned outside the classroom.', lead: 'You should say:',
+        points: ['what the skill is', 'who or what helped you learn it', 'how long it took you to learn it'],
+        tail: 'and explain why this skill is useful for you.' },
+      { topic: 'Describe a place in your region that you would recommend to visitors.', lead: 'You should say:',
+        points: ['where it is', 'what people can see or do there', 'when the best time to visit is'],
+        tail: 'and explain why you would recommend it.' },
+      { topic: '“University attendance should be compulsory for all students.”', lead: 'Do you agree or disagree? In your talk:',
+        points: ['state your position clearly', 'give two reasons, with an example for each', 'mention one argument against your view and respond to it'], tail: '' },
+      { topic: '“It is better to study abroad than in your home country.”', lead: 'Do you agree or disagree? In your talk:',
+        points: ['state your position clearly', 'give two reasons, with an example for each', 'mention one argument against your view and respond to it'], tail: '' },
+      { topic: 'Describe a person who helped you overcome a difficulty.', lead: 'You should say:',
+        points: ['who this person is', 'what the difficulty was', 'how he or she helped you'],
+        tail: 'and explain how you felt afterwards.' },
+      { topic: '“Mobile phones should be banned in university classrooms.”', lead: 'Do you agree or disagree? In your talk:',
+        points: ['state your position clearly', 'give two reasons, with an example for each', 'mention one argument against your view and respond to it'], tail: '' }
+    ]
+  },
+  B: {
+    p1: [
+      'What do you like most about studying at this university?',
+      'How do you usually practise your English outside class?',
+      'Tell me about your home and the people you live with.',
+      'What kind of job would you like to have in the future? Why?',
+      'Would you like to study or work abroad one day? Why or why not?'
+    ],
+    cards: [
+      { topic: 'Describe a skill you learned from another person.', lead: 'You should say:',
+        points: ['what the skill is', 'who taught you', 'how this person taught you'],
+        tail: 'and explain how this skill has helped you.' },
+      { topic: 'Describe a celebration in your family or region that you enjoy.', lead: 'You should say:',
+        points: ['what the celebration is', 'when and where it takes place', 'what people do'],
+        tail: 'and explain why it is important to you.' },
+      { topic: '“All university students should do a compulsory internship before they graduate.”', lead: 'Do you agree or disagree? In your talk:',
+        points: ['state your position clearly', 'give two reasons, with an example for each', 'mention one argument against your view and respond to it'], tail: '' },
+      { topic: '“Online learning is as effective as face-to-face learning.”', lead: 'Do you agree or disagree? In your talk:',
+        points: ['state your position clearly', 'give two reasons, with an example for each', 'mention one argument against your view and respond to it'], tail: '' },
+      { topic: 'Describe a time when you helped someone solve a problem.', lead: 'You should say:',
+        points: ['who the person was', 'what the problem was', 'what you did'],
+        tail: 'and explain how you felt about it.' },
+      { topic: '“Social media does more harm than good to young people.”', lead: 'Do you agree or disagree? In your talk:',
+        points: ['state your position clearly', 'give two reasons, with an example for each', 'mention one argument against your view and respond to it'], tail: '' }
+    ]
+  }
+};
+
+/* ---------- yordamchilar ---------- */
+function $(id){ return document.getElementById(id); }
+function show(id){ ['sLogin','sMic','sRules','sQ','sEnd','sBlock'].forEach(function(s){ $(s).classList.toggle('hide', s !== id); }); window.scrollTo(0,0); }
+function fmt(s){ s = Math.max(0, Math.ceil(s)); return Math.floor(s/60) + ':' + ('0' + (s%60)).slice(-2); }
+function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+$('hdrVar').textContent = VARIANT + (VARIANT === 'A' ? ' (pre-test)' : ' (post-test)') + (DEBUG ? ' · SINOV' : '');
+$('rP1prep').textContent = TIME.p1prep; $('rP1ans').textContent = TIME.p1ans;
+$('rP2prep').textContent = DEBUG ? TIME.p2prep + ' soniya' : '1 daqiqa';
+$('rP2ans').textContent = DEBUG ? TIME.p2ans + ' soniya' : '2 daqiqa';
+
+/* ---------- server bilan aloqa ---------- */
+function server(fn, arg) {
+  if (window.google && google.script && google.script.run) {
+    return new Promise(function(res, rej){
+      var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej);
+      if (fn === 'checkCode') r.checkCode(arg.code, arg.variant);
+      else if (fn === 'startTest') r.startTest(arg.code, arg.variant, arg.info);
+      else if (fn === 'saveAnswer') r.saveAnswer(arg);
+      else if (fn === 'finishTest') r.finishTest(arg.code, arg.variant, arg.info);
+    });
+  }
+  if (SCRIPT_URL) {
+    if (fn === 'checkCode') {
+      return fetch(SCRIPT_URL + '?action=check&code=' + encodeURIComponent(arg.code) + '&v=' + arg.variant)
+        .then(function(r){ return r.json(); });
+    }
+    var body = Object.assign({ action: fn === 'startTest' ? 'start' : fn === 'saveAnswer' ? 'upload' : 'finish' }, arg);
+    return fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+      .then(function(r){ return r.json(); });
+  }
+  // Mahalliy sinov rejimi (server yo‘q): hech narsa yuborilmaydi.
+  return sleep(300).then(function(){ return fn === 'checkCode' ? { ok: true, used: false } : { ok: true, local: true }; });
+}
+
+/* ---------- holat ---------- */
+var CODE = '', stream = null, mime = '', ext = 'webm', leaves = 0, testRunning = false;
+var uploads = [];   // {name, label, payload, state}
+var deviceInfo = (navigator.userAgent || '').slice(0, 180);
+
+document.addEventListener('visibilitychange', function(){ if (testRunning && document.hidden) leaves++; });
+window.addEventListener('beforeunload', function(e){
+  if (testRunning || uploads.some(function(u){ return u.state !== 'ok'; })) { e.preventDefault(); e.returnValue = ''; }
+});
+
+function pickMime() {
+  if (!window.MediaRecorder) return '';
+  var c = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus', 'audio/ogg'];
+  for (var i = 0; i < c.length; i++) { if (MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(c[i])) return c[i]; }
+  return '';
+}
+
+/* ---------- 1. Kirish ---------- */
+$('code').addEventListener('input', function(){ this.value = this.value.toUpperCase().replace(/\s/g, ''); });
+$('btnLogin').addEventListener('click', function(){
+  var c = $('code').value.trim().toUpperCase();
+  $('loginErr').textContent = '';
+  if (!CODE_RE.test(c)) { $('loginErr').textContent = 'Kod noto‘g‘ri. Namuna: NAV-T1-07 (OTM-guruh-raqam).'; return; }
+  try { if (localStorage.getItem('ogz_done_' + VARIANT + '_' + c)) { showUsed(); return; } } catch (e) {}
+  var b = this; b.disabled = true; b.textContent = 'Tekshirilmoqda...';
+  server('checkCode', { code: c, variant: VARIANT }).then(function(r){
+    b.disabled = false; b.textContent = 'Davom etish';
+    if (!r || !r.ok) { $('loginErr').textContent = 'Kod noto‘g‘ri. Namuna: NAV-T1-07.'; return; }
+    if (r.used) { showUsed(); return; }
+    CODE = c; $('hdr').innerHTML = esc(CODE) + '<br>Variant <b>' + VARIANT + '</b>';
+    show('sMic');
+  }).catch(function(){
+    b.disabled = false; b.textContent = 'Davom etish';
+    $('loginErr').textContent = 'Internetga ulanib bo‘lmadi. Internetni tekshirib, qayta bosing.';
+  });
+});
+function showUsed(){ show('sBlock'); }
+
+/* ---------- 2. Mikrofon ---------- */
+var actx = null, analyser = null, meterOn = false;
+function getStream() {
+  if (stream) return Promise.resolve(stream);
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return Promise.reject(new Error('nomedia'));
+  return navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+    .then(function(s){
+      stream = s; mime = pickMime();
+      ext = mime.indexOf('mp4') >= 0 ? 'm4a' : mime.indexOf('ogg') >= 0 ? 'ogg' : 'webm';
+      try {
+        actx = new (window.AudioContext || window.webkitAudioContext)();
+        var src = actx.createMediaStreamSource(s); analyser = actx.createAnalyser(); analyser.fftSize = 512; src.connect(analyser);
+        if (!meterOn) { meterOn = true; meterLoop(); }
+      } catch (e) {}
+      return s;
+    });
+}
+function meterLoop() {
+  if (analyser) {
+    var d = new Uint8Array(analyser.fftSize); analyser.getByteTimeDomainData(d);
+    var m = 0; for (var i = 0; i < d.length; i++) { var v = Math.abs(d[i] - 128); if (v > m) m = v; }
+    $('meter').style.width = Math.min(100, m * 1.6) + '%';
+  }
+  requestAnimationFrame(meterLoop);
+}
+function beep(freq, ms) {
+  try {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = freq || 880; g.gain.value = 0.15; o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + (ms || 250) / 1000);
+  } catch (e) {}
+}
+function recordFor(seconds, onTick) {
+  return new Promise(function(resolve, reject){
+    var chunks = [], rec;
+    try { rec = mime ? new MediaRecorder(stream, { mimeType: mime, audioBitsPerSecond: 48000 }) : new MediaRecorder(stream); }
+    catch (e) { reject(e); return; }
+    rec.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = function(){ resolve(new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' })); };
+    rec.onerror = function(e){ reject(e.error || e); };
+    rec.start(1000);
+    var t0 = Date.now();
+    var iv = setInterval(function(){
+      var el = (Date.now() - t0) / 1000;
+      if (onTick) onTick(el);
+      if (el >= seconds) { clearInterval(iv); try { rec.stop(); } catch (e) { resolve(new Blob(chunks, { type: mime })); } }
+    }, 200);
+  });
+}
+$('btnMicTest').addEventListener('click', function(){
+  var b = this; $('micErr').textContent = ''; b.disabled = true;
+  if (actx && actx.state === 'suspended') actx.resume();
+  getStream().then(function(){
+    $('micStatus').textContent = 'Yozilmoqda... 1 dan 10 gacha sanang.';
+    return recordFor(5, function(el){ $('micStatus').textContent = 'Yozilmoqda... ' + fmt(5 - el); });
+  }).then(function(blob){
+    b.disabled = false; b.textContent = 'Qayta tekshirish';
+    var a = $('micPlay'); a.src = URL.createObjectURL(blob); a.classList.remove('hide');
+    $('micStatus').textContent = 'Yozuvni eshitib ko‘ring. Ovozingiz aniq bo‘lsa, davom eting.';
+    $('btnMicOk').disabled = false;
+  }).catch(function(err){
+    b.disabled = false;
+    $('micErr').textContent = (err && err.name === 'NotAllowedError')
+      ? 'Mikrofonga ruxsat berilmadi. Brauzer manzil qatoridagi qulf belgisini bosib, mikrofonga ruxsat bering va sahifani yangilang.'
+      : 'Mikrofon ishlamadi. Boshqa brauzerda oching (Chrome yoki Safari).';
+  });
+});
+$('btnMicOk').addEventListener('click', function(){ $('micPlay').pause(); show('sRules'); });
+
+/* ---------- 3. Boshlash ---------- */
+var cardIndex = 0;
+$('btnStart').addEventListener('click', function(){
+  var b = this; b.disabled = true; $('startErr').textContent = '';
+  // iOS: ovozli o‘qish va signal faqat tugma bosilganda ruxsat oladi
+  try { if (READ_ALOUD && window.speechSynthesis) { var u = new SpeechSynthesisUtterance(' '); speechSynthesis.speak(u); } } catch (e) {}
+  if (actx && actx.state === 'suspended') actx.resume();
+  var num = parseInt(CODE.split('-')[2], 10) || 1;
+  cardIndex = (num - 1) % 6;
+  server('startTest', { code: CODE, variant: VARIANT, info: 'kartochka ' + (cardIndex + 1) }).then(function(r){
+    if (!r || !r.ok) {
+      b.disabled = false;
+      if (r && r.error === 'used') { showUsed(); return; }
+      $('startErr').textContent = 'Testni boshlab bo‘lmadi. Qayta bosing.'; return;
+    }
+    try { localStorage.setItem('ogz_done_' + VARIANT + '_' + CODE, '1'); } catch (e) {}
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function(){}); } catch (e) {}
+    runTest();
+  }).catch(function(){ b.disabled = false; $('startErr').textContent = 'Internetga ulanib bo‘lmadi. Qayta bosing.'; });
+});
+
+/* ---------- 4. Test ---------- */
+function speak(text) {
+  return new Promise(function(res){
+    if (!READ_ALOUD || !window.speechSynthesis) { res(); return; }
+    var done = false; function fin(){ if (!done) { done = true; res(); } }
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text.replace(/[“”]/g, ''));
+      u.lang = 'en-GB'; u.rate = 0.92;
+      var vs = speechSynthesis.getVoices().filter(function(v){ return /^en(-|_)(GB|US)/i.test(v.lang); });
+      if (vs.length) u.voice = vs[0];
+      u.onend = fin; u.onerror = fin;
+      speechSynthesis.speak(u);
+      setTimeout(fin, 1500 + text.length * 90);
+    } catch (e) { fin(); }
+  });
+}
+function countdown(seconds, label, sub, isRec) {
+  $('timer').classList.toggle('rec', !!isRec); $('recDot').classList.toggle('hide', !isRec);
+  $('tLbl').textContent = label; $('tSub').textContent = sub || '';
+  return new Promise(function(res){
+    var t0 = Date.now();
+    (function tick(){
+      var el = (Date.now() - t0) / 1000;
+      $('tBig').textContent = fmt(seconds - el);
+      $('tBar').style.width = Math.min(100, el / seconds * 100) + '%';
+      if (el >= seconds) res(); else setTimeout(tick, 200);
+    })();
+  });
+}
+function renderSteps(cur, total) {
+  var h = ''; for (var i = 0; i < total; i++) h += '<span class="' + (i < cur ? 'done' : i === cur ? 'cur' : '') + '"></span>';
+  $('steps').innerHTML = h;
+}
+
+async function runTest() {
+  testRunning = true; show('sQ');
+  var F = FORMS[VARIANT], total = F.p1.length + 1, idx = 0;
+
+  for (var i = 0; i < F.p1.length; i++, idx++) {
+    renderSteps(idx, total);
+    $('qStage').textContent = '1-qism · ' + (i + 1) + '/' + F.p1.length + '-savol';
+    $('qBody').innerHTML = '<div class="q">' + esc(F.p1[i]) + '</div>';
+    $('tBig').textContent = fmt(TIME.p1prep); $('tBar').style.width = '0';
+    $('timer').classList.remove('rec'); $('recDot').classList.add('hide');
+    $('tLbl').textContent = 'Savolni tinglang'; $('tSub').textContent = '';
+    await speak(F.p1[i]);
+    await countdown(TIME.p1prep, 'Tayyorlaning', 'Yozish o‘zi boshlanadi', false);
+    await answer('P1_Q' + (i + 1), '1-qism, ' + (i + 1) + '-savol', 'Part 1', i + 1, F.p1[i], TIME.p1ans);
+  }
+
+  var c = F.cards[cardIndex];
+  renderSteps(idx, total);
+  $('qStage').textContent = '2-qism · Kartochka ' + (cardIndex + 1);
+  $('qBody').innerHTML = '<div class="cardtopic">' + esc(c.topic) + '</div>' +
+    '<p class="muted" style="margin:0 0 4px">' + esc(c.lead) + '</p>' +
+    '<ul>' + c.points.map(function(p){ return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' +
+    (c.tail ? '<p>' + esc(c.tail) + '</p>' : '') +
+    '<p class="small muted">Talk for about two minutes.</p>';
+  $('tBar').style.width = '0';
+  $('tLbl').textContent = 'Mavzuni o‘qing'; $('tSub').textContent = ''; $('tBig').textContent = fmt(TIME.p2prep);
+  await speak(c.topic);
+  await countdown(TIME.p2prep, 'Tayyorlaning', 'Qog‘ozga qisqa yozib olishingiz mumkin', false);
+  await answer('P2_Card' + (cardIndex + 1), '2-qism, kartochka ' + (cardIndex + 1), 'Part 2', cardIndex + 1, c.topic, TIME.p2ans);
+
+  testRunning = false;
+  try { stream.getTracks().forEach(function(t){ t.stop(); }); } catch (e) {}
+  finishScreen();
+}
+
+async function answer(key, label, part, qno, question, seconds) {
+  beep(880, 300);
+  await sleep(350);
+  var startLeaves = leaves;
+  $('timer').classList.add('rec'); $('recDot').classList.remove('hide');
+  $('tLbl').textContent = 'Yozilmoqda'; $('tSub').textContent = 'Gapiring. Vaqt tugashi bilan o‘zi to‘xtaydi.';
+  var t0 = Date.now(), blob;
+  try {
+    blob = await recordFor(seconds, function(el){
+      $('tBig').textContent = fmt(seconds - el);
+      $('tBar').style.width = Math.min(100, el / seconds * 100) + '%';
+    });
+  } catch (e) { blob = new Blob([], { type: mime }); }
+  beep(520, 250);
+  var secs = Math.round((Date.now() - t0) / 1000);
+  var name = CODE + '_' + VARIANT + '_' + key + '.' + ext;
+  var u = { name: name, label: label, state: 'wait', blob: blob,
+    meta: { code: CODE, variant: VARIANT, part: part, qno: qno, question: question, fileName: name,
+            mime: blob.type || mime, seconds: secs, leaves: leaves - startLeaves, device: deviceInfo } };
+  uploads.push(u);
+  pump();
+  await sleep(600);
+}
+
+/* ---------- yuborish navbati ---------- */
+var pumping = false;
+function toB64(blob) {
+  return new Promise(function(res, rej){
+    var r = new FileReader();
+    r.onload = function(){ res(String(r.result).split(',')[1] || ''); };
+    r.onerror = rej; r.readAsDataURL(blob);
+  });
+}
+async function pump() {
+  if (pumping) return; pumping = true;
+  for (;;) {
+    var u = uploads.find(function(x){ return x.state === 'wait'; });
+    if (!u) break;
+    u.state = 'sending'; updNet();
+    var ok = false;
+    for (var a = 0; a < 4 && !ok; a++) {
+      try {
+        var data = await toB64(u.blob);
+        var r = await server('saveAnswer', Object.assign({ data: data }, u.meta));
+        ok = !!(r && r.ok);
+      } catch (e) { ok = false; }
+      if (!ok) await sleep(2000 * (a + 1));
+    }
+    u.state = ok ? 'ok' : 'fail'; updNet();
+  }
+  pumping = false; updNet();
+  if (!testRunning) finishScreen();
+}
+function updNet() {
+  var okN = uploads.filter(function(u){ return u.state === 'ok'; }).length;
+  var failN = uploads.filter(function(u){ return u.state === 'fail'; }).length;
+  $('netNote').textContent = uploads.length ? ('Yuborilgan javoblar: ' + okN + '/' + uploads.length + (failN ? ' · ' + failN + ' tasi internet sababli kutmoqda' : '')) : '';
+  if (!$('sEnd').classList.contains('hide')) renderEnd();
+}
+
+/* ---------- 5. Yakun ---------- */
+var finishedSent = false;
+function finishScreen() {
+  show('sEnd'); renderEnd();
+}
+function renderEnd() {
+  $('upList').innerHTML = uploads.map(function(u){
+    var s = u.state === 'ok' ? '<span class="okmsg">yuborildi</span>' : u.state === 'fail' ? '<span class="err" style="margin:0">yuborilmadi</span>' : '<span class="muted">yuborilmoqda...</span>';
+    return '<li><span>' + esc(u.label) + '</span>' + s + '</li>';
+  }).join('');
+  var all = uploads.length > 0 && uploads.every(function(u){ return u.state === 'ok'; });
+  var anyFail = uploads.some(function(u){ return u.state === 'fail'; });
+  $('btnRetry').classList.toggle('hide', !anyFail || pumping);
+  if (all) {
+    $('endTitle').textContent = 'Test tugadi. Rahmat!';
+    $('endText').textContent = 'Barcha javoblaringiz o‘qituvchiga yuborildi. Endi sahifani yopishingiz mumkin.';
+    $('endErr').textContent = '';
+    if (!finishedSent) { finishedSent = true; server('finishTest', { code: CODE, variant: VARIANT, info: 'sahifadan chiqish: ' + leaves }).catch(function(){}); }
+  } else if (anyFail && !pumping) {
+    $('endTitle').textContent = 'Ba’zi javoblar yuborilmadi';
+    $('endText').textContent = 'Javoblaringiz telefoningiz xotirasida turibdi. Sahifani yopmang.';
+    $('endErr').textContent = 'Internetni tekshiring va «Qayta yuborish» tugmasini bosing.';
+  } else {
+    $('endTitle').textContent = 'Javoblar yuborilmoqda...';
+    $('endText').textContent = 'Iltimos, sahifani yopmang.';
+  }
+}
+$('btnRetry').addEventListener('click', function(){
+  uploads.forEach(function(u){ if (u.state === 'fail') u.state = 'wait'; });
+  renderEnd(); pump();
+});
+</script>
+</body>
+</html>
