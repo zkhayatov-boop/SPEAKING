@@ -76,11 +76,12 @@
     </ul>
     <label for="fio">Familiya, ism, otasining ismi</label>
     <input type="text" id="fio" class="plain" placeholder="Masalan: Karimova Dilnoza Anvarovna" autocomplete="name" spellcheck="false">
-    <label for="otm" style="margin-top:14px">Oliy ta’lim muassasasi</label>
-    <select id="otm"><option value="">Yuklanmoqda...</option></select>
+    <label for="otm" style="margin-top:14px">Oliy ta’lim muassasasi (OTM)</label>
+    <input type="text" id="otm" list="otmList" placeholder="Masalan: NavDU" autocomplete="off" spellcheck="false">
+    <datalist id="otmList"><option value="NavDU"><option value="O‘zDJTU"><option value="SamDChTI"></datalist>
     <label for="grp" style="margin-top:14px">Guruhingiz</label>
-    <select id="grp" disabled><option value="">Avval OTMni tanlang</option></select>
-    <p class="small muted" style="margin-top:6px">F.I.Sh.ni pre-testda va post-testda bir xil yozing.</p>
+    <input type="text" id="grp" placeholder="Masalan: 21-01" autocomplete="off" spellcheck="false">
+    <p class="small muted" style="margin-top:6px">F.I.Sh. va OTM nomini pre-testda va post-testda bir xil yozing.</p>
     <div class="err" id="loginErr"></div>
     <button class="btn" id="btnLogin">Davom etish</button>
   </section>
@@ -156,7 +157,7 @@ var VARIANT = (T_VARIANT.indexOf('<' + '?') === 0 ? (qs.get('v') || 'A') : T_VAR
 var DEBUG = (T_DEBUG.indexOf('<' + '?') === 0 ? qs.get('debug') : T_DEBUG) === '1';
 
 var TIME = DEBUG ? { p1prep: 2, p1ans: 3, p2prep: 3, p2ans: 4 } : { p1prep: 10, p1ans: 30, p2prep: 60, p2ans: 120 };
-var CODE_RE = /^[A-Z]{2,4}-[TN]\d{1,2}-\d{2,3}$/;
+var CODE_RE = /^[A-Z]{2,4}-(?:[TN]\d{1,2}-)?\d{2,4}$/;
 
 var FORMS = {
   A: {
@@ -230,8 +231,7 @@ function server(fn, arg) {
   if (window.google && google.script && google.script.run) {
     return new Promise(function(res, rej){
       var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej);
-      if (fn === 'groups') r.getGroups();
-      else if (fn === 'register') r.register(arg.name, arg.otm, arg.group, arg.variant);
+      if (fn === 'register') r.register(arg.name, arg.otm, arg.group, arg.variant);
       else if (fn === 'checkCode') r.checkCode(arg.code, arg.variant);
       else if (fn === 'startTest') r.startTest(arg.code, arg.variant, arg.info);
       else if (fn === 'saveAnswer') r.saveAnswer(arg);
@@ -243,15 +243,14 @@ function server(fn, arg) {
       return fetch(SCRIPT_URL + '?action=check&code=' + encodeURIComponent(arg.code) + '&v=' + arg.variant)
         .then(function(r){ return r.json(); });
     }
-    var act = { groups: 'groups', register: 'register', startTest: 'start', saveAnswer: 'upload', finishTest: 'finish' }[fn];
+    var act = { register: 'register', startTest: 'start', saveAnswer: 'upload', finishTest: 'finish' }[fn];
     var body = Object.assign({ action: act }, arg || {});
     return fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
       .then(function(r){ return r.json(); });
   }
   // Mahalliy sinov rejimi (server yo‘q): hech narsa yuborilmaydi.
   return sleep(300).then(function(){
-    if (fn === 'groups') return { ok: true, groups: [{ otm: 'NavDU', group: 'Sinov-1' }, { otm: 'NavDU', group: 'Sinov-2' }] };
-    if (fn === 'register') return { ok: true, code: 'NAV-T1-01', used: false };
+    if (fn === 'register') return { ok: true, code: 'NAV-001', used: false };
     return { ok: true, local: true };
   });
 }
@@ -274,39 +273,16 @@ function pickMime() {
 }
 
 /* ---------- 1. Kirish ---------- */
-var GROUPS = [];
-function fillGroups() {
-  var otm = $('otm').value, sel = $('grp');
-  var list = GROUPS.filter(function(g){ return g.otm === otm; });
-  sel.innerHTML = '<option value="">' + (otm ? 'Guruhni tanlang' : 'Avval OTMni tanlang') + '</option>' +
-    list.map(function(g){ return '<option>' + esc(g.group) + '</option>'; }).join('');
-  sel.disabled = !otm;
-}
-function loadGroups() {
-  $('btnLogin').disabled = true;
-  server('groups').then(function(r){
-    GROUPS = (r && r.groups) || [];
-    var otms = []; GROUPS.forEach(function(g){ if (otms.indexOf(g.otm) < 0) otms.push(g.otm); });
-    $('otm').innerHTML = '<option value="">OTMni tanlang</option>' + otms.map(function(o){ return '<option>' + esc(o) + '</option>'; }).join('');
-    if (!otms.length) $('loginErr').textContent = 'Guruhlar ro‘yxati hali kiritilmagan. O‘qituvchingizga yozing.';
-    $('btnLogin').disabled = !otms.length;
-  }).catch(function(){
-    $('otm').innerHTML = '<option value="">Yuklanmadi</option>';
-    $('loginErr').textContent = 'Internetga ulanib bo‘lmadi. Sahifani yangilang (F5).';
-  });
-}
-$('otm').addEventListener('change', fillGroups);
-loadGroups();
 $('btnLogin').addEventListener('click', function(){
-  var name = $('fio').value.replace(/\s+/g, ' ').trim(), otm = $('otm').value, grp = $('grp').value;
+  var name = $('fio').value.replace(/\s+/g, ' ').trim(), otm = $('otm').value.trim(), grp = $('grp').value.trim();
   $('loginErr').textContent = '';
   if (name.split(' ').length < 2) { $('loginErr').textContent = 'Familiya va ismingizni to‘liq yozing.'; return; }
-  if (!otm || !grp) { $('loginErr').textContent = 'OTM va guruhni tanlang.'; return; }
+  if (!otm || !grp) { $('loginErr').textContent = 'OTM va guruhingizni yozing.'; return; }
   var b = this; b.disabled = true; b.textContent = 'Tekshirilmoqda...';
   server('register', { name: name, otm: otm, group: grp, variant: VARIANT }).then(function(r){
     b.disabled = false; b.textContent = 'Davom etish';
     if (!r || !r.ok) {
-      $('loginErr').textContent = r && r.error === 'name' ? 'Familiya va ismingizni to‘liq yozing.' : 'Guruh topilmadi. O‘qituvchingizga yozing.';
+      $('loginErr').textContent = r && r.error === 'name' ? 'Familiya va ismingizni to‘liq yozing.' : 'OTM va guruhingizni yozing.';
       return;
     }
     try { if (localStorage.getItem('ogz_done_' + VARIANT + '_' + r.code)) { showUsed(); return; } } catch (e) {}
@@ -398,7 +374,7 @@ $('btnStart').addEventListener('click', function(){
   // iOS: ovozli o‘qish va signal faqat tugma bosilganda ruxsat oladi
   try { if (READ_ALOUD && window.speechSynthesis) { var u = new SpeechSynthesisUtterance(' '); speechSynthesis.speak(u); } } catch (e) {}
   if (actx && actx.state === 'suspended') actx.resume();
-  var num = parseInt(CODE.split('-')[2], 10) || 1;
+  var num = parseInt(CODE.split('-').pop(), 10) || 1;
   cardIndex = (num - 1) % 6;
   server('startTest', { code: CODE, variant: VARIANT, info: 'kartochka ' + (cardIndex + 1) }).then(function(r){
     if (!r || !r.ok) {
