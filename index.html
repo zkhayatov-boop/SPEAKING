@@ -26,8 +26,8 @@
   p{margin:0 0 10px} .muted{color:var(--muted)} .small{font-size:14px}
   ul.rules{padding-left:20px;margin:6px 0 12px} ul.rules li{margin-bottom:6px}
   label{display:block;font-weight:600;margin-bottom:6px}
-  input[type=text]{width:100%;font-size:20px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
-    background:var(--bg);color:var(--ink);letter-spacing:1px;text-transform:uppercase}
+  input[type=text],select{width:100%;font-size:18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+    background:var(--bg);color:var(--ink);font-family:inherit}
   .btn{display:inline-block;border:0;border-radius:10px;padding:14px 20px;font-size:17px;font-weight:600;cursor:pointer;
     background:var(--brand);color:var(--brand-ink);width:100%;margin-top:12px}
   .btn.sec{background:transparent;color:var(--brand);border:1px solid var(--brand)}
@@ -74,9 +74,13 @@
       <li>Har bir savolga <b>bitta urinish</b> beriladi. Qayta yozib bo‘lmaydi.</li>
       <li>Test boshlangandan keyin sahifani yopmang va yangilamang.</li>
     </ul>
-    <label for="code">Talaba kodingiz</label>
-    <input type="text" id="code" placeholder="Masalan: NAV-T1-07" autocomplete="off" autocapitalize="characters" spellcheck="false">
-    <p class="small muted" style="margin-top:6px">Kodni o‘qituvchingiz bergan. Ism-familiya yozilmaydi.</p>
+    <label for="fio">Familiya, ism, otasining ismi</label>
+    <input type="text" id="fio" class="plain" placeholder="Masalan: Karimova Dilnoza Anvarovna" autocomplete="name" spellcheck="false">
+    <label for="otm" style="margin-top:14px">Oliy ta’lim muassasasi</label>
+    <select id="otm"><option value="">Yuklanmoqda...</option></select>
+    <label for="grp" style="margin-top:14px">Guruhingiz</label>
+    <select id="grp" disabled><option value="">Avval OTMni tanlang</option></select>
+    <p class="small muted" style="margin-top:6px">F.I.Sh.ni pre-testda va post-testda bir xil yozing.</p>
     <div class="err" id="loginErr"></div>
     <button class="btn" id="btnLogin">Davom etish</button>
   </section>
@@ -134,7 +138,7 @@
   <!-- Xato / oldin topshirilgan -->
   <section id="sBlock" class="card hide">
     <h2 id="blockTitle">Bu kod bilan test topshirilgan</h2>
-    <p id="blockText">Har bir talaba testni faqat bir marta topshiradi. Agar bu xato bo‘lsa, o‘qituvchingizga yozing.</p>
+    <p id="blockText">Har bir talaba testni faqat bir marta topshiradi. Agar bu xato bo‘lsa yoki internet uzilib qolgan bo‘lsa, o‘qituvchingizga yozing.</p>
   </section>
 </div>
 
@@ -152,7 +156,7 @@ var VARIANT = (T_VARIANT.indexOf('<' + '?') === 0 ? (qs.get('v') || 'A') : T_VAR
 var DEBUG = (T_DEBUG.indexOf('<' + '?') === 0 ? qs.get('debug') : T_DEBUG) === '1';
 
 var TIME = DEBUG ? { p1prep: 2, p1ans: 3, p2prep: 3, p2ans: 4 } : { p1prep: 10, p1ans: 30, p2prep: 60, p2ans: 120 };
-var CODE_RE = /^(NAV|JTU|SAM)-[TN]\d{1,2}-\d{2,3}$/;
+var CODE_RE = /^[A-Z]{2,4}-[TN]\d{1,2}-\d{2,3}$/;
 
 var FORMS = {
   A: {
@@ -226,7 +230,9 @@ function server(fn, arg) {
   if (window.google && google.script && google.script.run) {
     return new Promise(function(res, rej){
       var r = google.script.run.withSuccessHandler(res).withFailureHandler(rej);
-      if (fn === 'checkCode') r.checkCode(arg.code, arg.variant);
+      if (fn === 'groups') r.getGroups();
+      else if (fn === 'register') r.register(arg.name, arg.otm, arg.group, arg.variant);
+      else if (fn === 'checkCode') r.checkCode(arg.code, arg.variant);
       else if (fn === 'startTest') r.startTest(arg.code, arg.variant, arg.info);
       else if (fn === 'saveAnswer') r.saveAnswer(arg);
       else if (fn === 'finishTest') r.finishTest(arg.code, arg.variant, arg.info);
@@ -237,12 +243,17 @@ function server(fn, arg) {
       return fetch(SCRIPT_URL + '?action=check&code=' + encodeURIComponent(arg.code) + '&v=' + arg.variant)
         .then(function(r){ return r.json(); });
     }
-    var body = Object.assign({ action: fn === 'startTest' ? 'start' : fn === 'saveAnswer' ? 'upload' : 'finish' }, arg);
+    var act = { groups: 'groups', register: 'register', startTest: 'start', saveAnswer: 'upload', finishTest: 'finish' }[fn];
+    var body = Object.assign({ action: act }, arg || {});
     return fetch(SCRIPT_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
       .then(function(r){ return r.json(); });
   }
   // Mahalliy sinov rejimi (server yo‘q): hech narsa yuborilmaydi.
-  return sleep(300).then(function(){ return fn === 'checkCode' ? { ok: true, used: false } : { ok: true, local: true }; });
+  return sleep(300).then(function(){
+    if (fn === 'groups') return { ok: true, groups: [{ otm: 'NavDU', group: 'Sinov-1' }, { otm: 'NavDU', group: 'Sinov-2' }] };
+    if (fn === 'register') return { ok: true, code: 'NAV-T1-01', used: false };
+    return { ok: true, local: true };
+  });
 }
 
 /* ---------- holat ---------- */
@@ -263,18 +274,44 @@ function pickMime() {
 }
 
 /* ---------- 1. Kirish ---------- */
-$('code').addEventListener('input', function(){ this.value = this.value.toUpperCase().replace(/\s/g, ''); });
+var GROUPS = [];
+function fillGroups() {
+  var otm = $('otm').value, sel = $('grp');
+  var list = GROUPS.filter(function(g){ return g.otm === otm; });
+  sel.innerHTML = '<option value="">' + (otm ? 'Guruhni tanlang' : 'Avval OTMni tanlang') + '</option>' +
+    list.map(function(g){ return '<option>' + esc(g.group) + '</option>'; }).join('');
+  sel.disabled = !otm;
+}
+function loadGroups() {
+  $('btnLogin').disabled = true;
+  server('groups').then(function(r){
+    GROUPS = (r && r.groups) || [];
+    var otms = []; GROUPS.forEach(function(g){ if (otms.indexOf(g.otm) < 0) otms.push(g.otm); });
+    $('otm').innerHTML = '<option value="">OTMni tanlang</option>' + otms.map(function(o){ return '<option>' + esc(o) + '</option>'; }).join('');
+    if (!otms.length) $('loginErr').textContent = 'Guruhlar ro‘yxati hali kiritilmagan. O‘qituvchingizga yozing.';
+    $('btnLogin').disabled = !otms.length;
+  }).catch(function(){
+    $('otm').innerHTML = '<option value="">Yuklanmadi</option>';
+    $('loginErr').textContent = 'Internetga ulanib bo‘lmadi. Sahifani yangilang (F5).';
+  });
+}
+$('otm').addEventListener('change', fillGroups);
+loadGroups();
 $('btnLogin').addEventListener('click', function(){
-  var c = $('code').value.trim().toUpperCase();
+  var name = $('fio').value.replace(/\s+/g, ' ').trim(), otm = $('otm').value, grp = $('grp').value;
   $('loginErr').textContent = '';
-  if (!CODE_RE.test(c)) { $('loginErr').textContent = 'Kod noto‘g‘ri. Namuna: NAV-T1-07 (OTM-guruh-raqam).'; return; }
-  try { if (localStorage.getItem('ogz_done_' + VARIANT + '_' + c)) { showUsed(); return; } } catch (e) {}
+  if (name.split(' ').length < 2) { $('loginErr').textContent = 'Familiya va ismingizni to‘liq yozing.'; return; }
+  if (!otm || !grp) { $('loginErr').textContent = 'OTM va guruhni tanlang.'; return; }
   var b = this; b.disabled = true; b.textContent = 'Tekshirilmoqda...';
-  server('checkCode', { code: c, variant: VARIANT }).then(function(r){
+  server('register', { name: name, otm: otm, group: grp, variant: VARIANT }).then(function(r){
     b.disabled = false; b.textContent = 'Davom etish';
-    if (!r || !r.ok) { $('loginErr').textContent = 'Kod noto‘g‘ri. Namuna: NAV-T1-07.'; return; }
+    if (!r || !r.ok) {
+      $('loginErr').textContent = r && r.error === 'name' ? 'Familiya va ismingizni to‘liq yozing.' : 'Guruh topilmadi. O‘qituvchingizga yozing.';
+      return;
+    }
+    try { if (localStorage.getItem('ogz_done_' + VARIANT + '_' + r.code)) { showUsed(); return; } } catch (e) {}
     if (r.used) { showUsed(); return; }
-    CODE = c; $('hdr').innerHTML = esc(CODE) + '<br>Variant <b>' + VARIANT + '</b>';
+    CODE = r.code; $('hdr').innerHTML = esc(name) + '<br>Variant <b>' + VARIANT + '</b>';
     show('sMic');
   }).catch(function(){
     b.disabled = false; b.textContent = 'Davom etish';
